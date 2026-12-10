@@ -63,11 +63,17 @@ tecla DPAD_DOWN; tecla DPAD_DOWN; foto 10b-jarvis-ajustes-foco
 tecla BACK; tecla BACK
 adb shell settings put secure enabled_accessibility_services com.geanalves.tvhome/com.geanalves.tvhome.VolumeService
 adb shell settings put secure accessibility_enabled 1
-sleep 3
-adb shell am start -n com.geanalves.tvhome/.AppsActivity; sleep 4
+sleep 10
+adb shell dumpsys accessibility > prints/acessibilidade.txt
+# Na tela inicial do Início
+adb shell am start -n com.geanalves.tvhome/.MainActivity; sleep 5
 adb shell input keyevent SEARCH; sleep 1; foto 11-jarvis-ouvindo
-sleep 8; foto 12-jarvis-depois
+sleep 10; foto 12-jarvis-depois
 tecla BACK
+# Dentro de outro app (Lumi TV): precisa da Acessibilidade
+adb shell am start -n com.geanalves.tvonline/.IptvActivity; sleep 8
+adb shell input keyevent SEARCH; sleep 1; foto 13-jarvis-em-outro-app
+sleep 3; tecla BACK
 
 # Erros: o app travou?
 adb logcat -d > prints/logcat.txt

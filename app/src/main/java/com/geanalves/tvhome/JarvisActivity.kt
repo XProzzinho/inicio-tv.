@@ -25,6 +25,7 @@ import android.widget.EditText
 import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
+import android.widget.ScrollView
 import android.widget.TextView
 import com.google.zxing.BarcodeFormat
 import com.google.zxing.qrcode.QRCodeWriter
@@ -215,12 +216,12 @@ class JarvisActivity : Activity() {
         val branco = Color.rgb(230, 244, 255)
         val fraco = Color.rgb(138, 160, 184)
         val azul = Color.rgb(90, 216, 255)
-        fun rotulo(t: String, tam: Float = 16f, cor: Int = branco) = TextView(this).apply {
+        fun rotulo(t: String, tam: Float = 15f, cor: Int = branco) = TextView(this).apply {
             text = t; textSize = tam; setTextColor(cor); setPadding(0, dp(4), 0, dp(4))
         }
         fun botao(t: String, acao: () -> Unit) = TextView(this).apply {
-            text = t; textSize = 17f; setTextColor(Color.rgb(5, 7, 13)); gravity = Gravity.CENTER
-            setPadding(dp(22), dp(10), dp(22), dp(10))
+            text = t; textSize = 15f; setTextColor(Color.rgb(5, 7, 13)); gravity = Gravity.CENTER
+            setPadding(dp(18), dp(8), dp(18), dp(8))
             val bg = GradientDrawable().apply { cornerRadius = dp(24).toFloat(); setColor(azul) }
             background = bg
             isFocusable = true; isClickable = true
@@ -234,7 +235,7 @@ class JarvisActivity : Activity() {
         }
 
         val esq = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        esq.addView(rotulo("Jarvis", 30f, azul).apply { typeface = Typeface.DEFAULT_BOLD })
+        esq.addView(rotulo("Jarvis", 26f, azul).apply { typeface = Typeface.DEFAULT_BOLD })
         esq.addView(rotulo("Aperte o botão do microfone do controle e fale.", 16f, fraco))
         val status = rotulo("", 16f)
         esq.addView(status)
@@ -254,17 +255,18 @@ class JarvisActivity : Activity() {
             setText(cfg.chave); hint = "Cole a chave"; setTextColor(branco); setHintTextColor(fraco)
             setSingleLine(); inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
         }
-        esq.addView(campo, LinearLayout.LayoutParams(dp(520), ViewGroup.LayoutParams.WRAP_CONTENT))
+        esq.addView(campo, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
         aviso = rotulo("", 15f, azul)
         val linha1 = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-        linha1.addView(botao("Salvar e testar") {
+        val primeiro = botao("Salvar e testar") {
             cfg.chave = campo.text.toString()
             aviso?.text = "Testando…"
             thread {
                 val m = try { JarvisCerebro(this, cfg).testar() } catch (e: JarvisCerebro.Erro) { e.fala } catch (e: Exception) { "Erro: ${e.message}" }
                 main.post { aviso?.text = m; atualizar() }
             }
-        })
+        }
+        linha1.addView(primeiro)
         linha1.addView(botao("Microfone") { requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO), 2) })
         linha1.addView(botao("Acessibilidade") {
             try { startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)) } catch (_: Throwable) {
@@ -302,12 +304,12 @@ class JarvisActivity : Activity() {
         // QR: o celular abre uma página na TV e cola a chave por lá.
         val dir = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_HORIZONTAL }
         val qr = ImageView(this)
-        val legenda = rotulo("Aponte a câmera do celular\n(mesmo Wi-Fi da TV)", 14f, fraco).apply { gravity = Gravity.CENTER }
-        dir.addView(qr, LinearLayout.LayoutParams(dp(220), dp(220)))
+        val legenda = rotulo("Aponte a câmera do celular\n(mesmo Wi-Fi da TV)", 13f, fraco).apply { gravity = Gravity.CENTER }
+        dir.addView(qr, LinearLayout.LayoutParams(dp(190), dp(190)))
         dir.addView(legenda)
         iniciarServidor { url ->
             if (url == null) { legenda.text = "Sem Wi-Fi: digite a chave no campo." ; return@iniciarServidor }
-            qr.setImageBitmap(qrCode(url, dp(220)))
+            qr.setImageBitmap(qrCode(url, dp(190)))
             legenda.text = "Aponte a câmera do celular\n(mesmo Wi-Fi da TV)\n$url"
         }
         aoChaveRecebida = { chave ->
@@ -319,15 +321,22 @@ class JarvisActivity : Activity() {
 
         val cartao = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
-            setPadding(dp(36), dp(28), dp(36), dp(28))
+            setPadding(dp(32), dp(24), dp(32), dp(24))
             background = GradientDrawable().apply { cornerRadius = dp(32).toFloat(); setColor(Color.argb(245, 14, 20, 36)) }
             addView(esq, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-            addView(dir, LinearLayout.LayoutParams(dp(260), ViewGroup.LayoutParams.WRAP_CONTENT).apply { leftMargin = dp(24) })
+            addView(dir, LinearLayout.LayoutParams(dp(220), ViewGroup.LayoutParams.WRAP_CONTENT).apply { leftMargin = dp(20) })
         }
-        setContentView(FrameLayout(this).apply {
-            addView(cartao, FrameLayout.LayoutParams(dp(1100), ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER))
+        // Cabe na tela da TV (960 dp de largura numa TV Full HD).
+        val largura = minOf(resources.configuration.screenWidthDp - 48, 1000)
+        setContentView(ScrollView(this).apply {
+            isFillViewport = true
+            addView(FrameLayout(this@JarvisActivity).apply {
+                addView(cartao, FrameLayout.LayoutParams(dp(largura), ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER))
+            })
         })
-        campo.requestFocus()
+        // Sem abrir o teclado sozinho: o foco começa no primeiro botão.
+        window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_HIDDEN)
+        primeiro.post { primeiro.requestFocus() }
     }
 
     private fun acessibilidadeLigada(): Boolean {
