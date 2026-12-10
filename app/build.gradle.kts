@@ -55,3 +55,8 @@ android {
     }
 }
 
+
+dependencies {
+    // QR code da tela do Jarvis (o celular manda a chave do Gemini para a TV)
+    implementation("com.google.zxing:core:3.5.3")
+}

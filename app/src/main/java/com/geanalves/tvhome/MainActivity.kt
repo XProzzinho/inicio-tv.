@@ -248,6 +248,12 @@ class MainActivity : Activity() {
             return true
         }
         resetIdle()
+        // Microfone do controle na tela inicial: Jarvis (vale mesmo sem a Acessibilidade ligada).
+        val jarvis = JarvisConfig(this)
+        if (jarvis.botao && jarvis.ehTeclaDoJarvis(event.keyCode)) {
+            if (event.action == KeyEvent.ACTION_UP) startActivity(Intent(this, JarvisActivity::class.java))
+            return true
+        }
         return super.dispatchKeyEvent(event)
     }
 
@@ -382,6 +388,9 @@ class MainActivity : Activity() {
         blocos += bloco(R.drawable.ic_wifi, "Wi-Fi") { openWifi() }
         blocos += bloco(if (Cores.escuro) R.drawable.ic_claro else R.drawable.ic_lua, if (Cores.escuro) "Modo claro" else "Modo escuro") { trocarModo() }
         blocos += bloco(R.drawable.ic_brilho, "Brilho ${Brilho.atual(this)}%") { abrirBrilho() }
+        blocos += bloco(R.drawable.ic_jarvis, "Jarvis") {
+            startActivity(Intent(this, JarvisActivity::class.java).putExtra("ajustes", true))
+        }
         blocos += bloco(R.drawable.ic_menu, "Configurações") { open(Intent(Settings.ACTION_SETTINGS)) }
         blocos.chunked(2).forEachIndexed { r, par ->
             val linha = LinearLayout(this).apply {
