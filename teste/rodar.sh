@@ -57,6 +57,18 @@ adb shell am start -W -n com.geanalves.tvonline/.IptvActivity || true
 sleep 15; foto 08-lumi-tv
 tecla HOME; sleep 4; foto 09-home
 
+# 6) Jarvis: ajustes, e o botão do microfone (com a Acessibilidade do Início ligada)
+adb shell am start -n com.geanalves.tvhome/.JarvisActivity --ez ajustes true; sleep 5; foto 10-jarvis-ajustes
+tecla DPAD_DOWN; tecla DPAD_DOWN; foto 10b-jarvis-ajustes-foco
+tecla BACK; tecla BACK
+adb shell settings put secure enabled_accessibility_services com.geanalves.tvhome/com.geanalves.tvhome.VolumeService
+adb shell settings put secure accessibility_enabled 1
+sleep 3
+adb shell am start -n com.geanalves.tvhome/.AppsActivity; sleep 4
+adb shell input keyevent SEARCH; sleep 1; foto 11-jarvis-ouvindo
+sleep 8; foto 12-jarvis-depois
+tecla BACK
+
 # Erros: o app travou?
 adb logcat -d > prints/logcat.txt
 grep -n -A25 "FATAL EXCEPTION" prints/logcat.txt > prints/travou.txt || echo "Nenhum travamento" > prints/travou.txt
