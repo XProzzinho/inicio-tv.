@@ -71,8 +71,10 @@ adb shell input keyevent SEARCH; sleep 1; foto 11-jarvis-ouvindo
 sleep 10; foto 12-jarvis-depois
 tecla BACK
 # Dentro de outro app (Lumi TV): precisa da Acessibilidade
+# (o "input keyevent" do adb não passa pela Acessibilidade: aperta a tecla "de verdade" pelo emulador)
 adb shell am start -n com.geanalves.tvonline/.IptvActivity; sleep 8
-adb shell input keyevent SEARCH; sleep 1; foto 13-jarvis-em-outro-app
+adb emu event send EV_KEY:KEY_SEARCH:1 EV_SYN:0:0; sleep 0.2; adb emu event send EV_KEY:KEY_SEARCH:0 EV_SYN:0:0
+sleep 1; foto 13-jarvis-em-outro-app
 sleep 3; tecla BACK
 
 # Erros: o app travou?
