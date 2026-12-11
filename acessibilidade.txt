@@ -1,0 +1,12 @@
+ACCESSIBILITY MANAGER (dumpsys accessibility)
+
+currentUserId=0
+User state[
+     attributes:{id=0, touchExplorationEnabled=false, serviceHandlesDoubleTap=false, requestMultiFingerGestures=false, displayMagnificationEnabled=false, autoclickEnabled=false, nonInteractiveUiTimeout=0, interactiveUiTimeout=0, installedServiceCount=1}
+     shortcut key:{}
+     button:{}
+     button target:{null}
+     Bound services:{Service[label=Início - volume em número, feedbackType[FEEDBACK_GENERIC], capabilities=8, eventTypes=TYPE_WINDOW_STATE_CHANGED, notificationTimeout=100, requestA11yBtn=false]}
+     Enabled services:{{com.geanalves.tvhome/com.geanalves.tvhome.VolumeService}}
+     Binding services:{}
+     Crashed services:{}]

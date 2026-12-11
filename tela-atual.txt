@@ -1,0 +1,1 @@
+    mResumedActivity: ActivityRecord{43d90ad u0 com.geanalves.tvhome/.MainActivity t5}
