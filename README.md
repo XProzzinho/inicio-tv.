@@ -61,21 +61,3 @@ Para reativar: `pm enable NOME.DO.PACOTE`
 
 **Não desative:** nada com `settings`, `packageinstaller`, `inputmethod` (teclado), `tv.settings`, `bluetooth`, `systemui`, `tcl.tvinput`/`tvinput`/`livetv` (entradas HDMI e canais) nem a Play Store/Google Play Services se você usa a loja.
 
-## 4. Jarvis (assistente de voz)
-
-O Início tem o Jarvis, o assistente no estilo do Homem de Ferro. Aperte o **botão do microfone do controle**, fale, e
-ele responde em voz alta e faz o que você pediu: abrir apps, procurar canal ou filme no Lumi TV, YouTube, volume,
-mudo, brilho, recado na tela inicial, anotações e tela de descanso.
-
-1. Pegue uma chave grátis do Gemini em **aistudio.google.com** (botão *Get API key*).
-2. Na TV: bolinha de ajustes do Início → **Jarvis**. Aponte a câmera do celular para o QR code e cole a chave na
-   página que abrir (ou digite no campo). Toque em **Salvar e testar**.
-3. Toque em **Microfone** e permita.
-4. Para o botão do microfone funcionar **em qualquer app** (não só na tela inicial), ligue
-   **Início - volume em número** em Configurações → Acessibilidade.
-
-Se o controle não abrir o Jarvis, use **Aprender botão** e aperte o botão que você quer usar.
-No Fire TV Stick o botão do microfone é sempre da Alexa: lá, use **Aprender botão** com outro botão.
-
-A chave e as anotações ficam só na TV. O que você fala vai para o reconhecimento de voz do Google (ou direto para o
-Gemini, quando a TV não tem reconhecimento) e para o Gemini.
