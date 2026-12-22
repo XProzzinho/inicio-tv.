@@ -60,6 +60,8 @@ class MainActivity : Activity() {
     private lateinit var cardsRow: LinearLayout
     private lateinit var statusText: TextView
     private lateinit var dockRow: LinearLayout
+    /** Canto fixo da barra onde fica o "Todos" (não rola junto com os apps). */
+    private lateinit var dockFixo: FrameLayout
     private lateinit var clock: TextView
     private lateinit var weatherText: TextView
     private lateinit var dateText: TextView
@@ -831,7 +833,21 @@ class MainActivity : Activity() {
             setPadding(dp(8), dp(6), dp(8), dp(6))
         }
         dockScroll.addView(dockRow, FrameLayout.LayoutParams(WRAP, WRAP))
-        dock.addView(dockScroll, FrameLayout.LayoutParams(MATCH, WRAP))
+        // "Todos" fixo no cantinho direito: os apps ficam à esquerda e o "Todos" nunca sai do lugar
+        dockFixo = FrameLayout(this).apply {
+            clipChildren = false
+            clipToPadding = false
+            setPadding(0, dp(6), dp(8), dp(6))
+        }
+        val dockLinha = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            clipChildren = false
+            clipToPadding = false
+        }
+        dockLinha.addView(dockScroll, LinearLayout.LayoutParams(0, WRAP, 1f))
+        dockLinha.addView(dockFixo, LinearLayout.LayoutParams(WRAP, WRAP))
+        dock.addView(dockLinha, FrameLayout.LayoutParams(MATCH, WRAP))
         // Margens negativas: a faixa encosta nas bordas da tela (esquerda, direita e embaixo)
         content.addView(
             dock,
@@ -1359,21 +1375,24 @@ class MainActivity : Activity() {
     private fun buildDock() {
         val focusedPkg = (currentFocus?.tag as? String)
         dockRow.removeAllViews()
+        dockFixo.removeAllViews()
         val apps = AppRepo.load(this)
         prefs.ensureDefaults(apps)
         val byPkg = apps.associateBy { it.pkg }
         val hidden = prefs.hidden
         val favs = prefs.favs.mapNotNull { byPkg[it] }.filter { it.pkg !in hidden }
-        favs.forEach { dockRow.addView(dockTile(it)) }
-        dockRow.addView(moreTile())
-        if (focusedPkg != null) dockRow.findViewWithTag<View>(focusedPkg)?.requestFocus()
+        favs.take(DOCK_APPS).forEach { dockRow.addView(dockTile(it)) }
+        dockFixo.addView(moreTile())
+        if (focusedPkg != null) {
+            (dockRow.findViewWithTag<View>(focusedPkg) ?: dockFixo.findViewWithTag<View>(focusedPkg))?.requestFocus()
+        }
     }
 
     /** Tamanho dos blocos do dock: 7 apps + "Todos" cabem sem rolar. */
     private fun dockSize(): Pair<Int, Int> {
         val gap = dp(DOCK_GAP)
-        // largura de dentro da ilha de vidro: tela − margens da tela (56+56) − bordas da ilha (16+16) − folga da fileira (8+8) − sobra
-        val avail = resources.displayMetrics.widthPixels - dp(112) - dp(32) - dp(16) - dp(12)
+        // largura de dentro da ilha de vidro: tela − margens da tela (56+56) − bordas da ilha (16+16) − folgas (8+8+8 do canto fixo) − sobra
+        val avail = resources.displayMetrics.widthPixels - dp(112) - dp(32) - dp(24) - dp(12)
         val w = ((avail - gap * DOCK_APPS) / (DOCK_APPS + TODOS_ESCALA * 9f / 16f)).toInt()
         val h = w * 9 / 16
         return w to h
@@ -1487,7 +1506,7 @@ class MainActivity : Activity() {
         styleDockFocus(card)
         // "Todos" menorzinho, pra caber 7 apps dentro do vidro
         val h = (dockSize().second * TODOS_ESCALA).toInt()
-        card.layoutParams = LinearLayout.LayoutParams(h, h)
+        card.layoutParams = FrameLayout.LayoutParams(h, h).apply { gravity = Gravity.CENTER_VERTICAL }
         return card
     }
 
