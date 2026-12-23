@@ -271,10 +271,10 @@ class MainActivity : Activity() {
         super.onNewIntent(intent)
         goHome()
         // atalho: abrir a janela do brilho direto (usado no teste e por outros apps)
-        if (intent?.getStringExtra("teste") == "favs7") {
-            // teste: enche a barra com 7 apps pra ver se cabem no vidro
+        if (intent?.getStringExtra("teste") == "favs8") {
+            // teste: enche a barra com 8 apps pra ver se cabem no vidro
             val apps = AppRepo.load(this).filter { it.pkg != packageName }
-            prefs.favs = (apps.map { it.pkg }.take(7))
+            prefs.favs = (apps.map { it.pkg }.take(DOCK_APPS))
             buildDock()
         }
         intent?.getStringExtra("ceu")?.let { e ->
@@ -833,20 +833,18 @@ class MainActivity : Activity() {
             setPadding(dp(8), dp(6), dp(8), dp(6))
         }
         dockScroll.addView(dockRow, FrameLayout.LayoutParams(WRAP, WRAP))
-        // "Todos" fixo no cantinho direito: os apps ficam à esquerda e o "Todos" nunca sai do lugar
+        // "Todos" fixo no cantinho direito: os apps ficam no centro da barra e o "Todos" nunca sai do lugar
         dockFixo = FrameLayout(this).apply {
             clipChildren = false
             clipToPadding = false
             setPadding(0, dp(6), dp(8), dp(6))
         }
-        val dockLinha = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
+        val dockLinha = FrameLayout(this).apply {
             clipChildren = false
             clipToPadding = false
         }
-        dockLinha.addView(dockScroll, LinearLayout.LayoutParams(0, WRAP, 1f))
-        dockLinha.addView(dockFixo, LinearLayout.LayoutParams(WRAP, WRAP))
+        dockLinha.addView(dockScroll, FrameLayout.LayoutParams(WRAP, WRAP, Gravity.CENTER))
+        dockLinha.addView(dockFixo, FrameLayout.LayoutParams(WRAP, WRAP, Gravity.END or Gravity.CENTER_VERTICAL))
         dock.addView(dockLinha, FrameLayout.LayoutParams(MATCH, WRAP))
         // Margens negativas: a faixa encosta nas bordas da tela (esquerda, direita e embaixo)
         content.addView(
@@ -1382,18 +1380,22 @@ class MainActivity : Activity() {
         val hidden = prefs.hidden
         val favs = prefs.favs.mapNotNull { byPkg[it] }.filter { it.pkg !in hidden }
         favs.take(DOCK_APPS).forEach { dockRow.addView(dockTile(it)) }
+        // o último não leva espaço à direita, senão o grupo sai do centro
+        (dockRow.getChildAt(dockRow.childCount - 1)?.layoutParams as? LinearLayout.LayoutParams)?.rightMargin = 0
         dockFixo.addView(moreTile())
         if (focusedPkg != null) {
             (dockRow.findViewWithTag<View>(focusedPkg) ?: dockFixo.findViewWithTag<View>(focusedPkg))?.requestFocus()
         }
     }
 
-    /** Tamanho dos blocos do dock: 7 apps + "Todos" cabem sem rolar. */
+    /** Tamanho dos blocos do dock: 8 apps no centro da tela + "Todos" no canto, sem rolar. */
     private fun dockSize(): Pair<Int, Int> {
         val gap = dp(DOCK_GAP)
-        // largura de dentro da ilha de vidro: tela − margens da tela (56+56) − bordas da ilha (16+16) − folgas (8+8+8 do canto fixo) − sobra
-        val avail = resources.displayMetrics.widthPixels - dp(112) - dp(32) - dp(24) - dp(12)
-        val w = ((avail - gap * DOCK_APPS) / (DOCK_APPS + TODOS_ESCALA * 9f / 16f)).toInt()
+        // largura de dentro da ilha de vidro: tela − margens da tela (56+56) − bordas da ilha (16+16)
+        val dentro = resources.displayMetrics.widthPixels - dp(112) - dp(32)
+        // de cada lado dos apps fica o mesmo espaço ("Todos" + folga 8 + intervalo), pra eles ficarem bem no centro
+        val livre = dentro - dp(16) - gap * (DOCK_APPS + 1)
+        val w = (livre / (DOCK_APPS + 2 * TODOS_ESCALA * 9f / 16f)).toInt()
         val h = w * 9 / 16
         return w to h
     }
@@ -1438,17 +1440,17 @@ class MainActivity : Activity() {
             }
             col.addView(
                 ImageView(this).apply { setImageDrawable(AppRepo.icon(this@MainActivity, e)) },
-                LinearLayout.LayoutParams(dp(28), dp(28)),
+                LinearLayout.LayoutParams(dp(24), dp(24)),
             )
             col.addView(
                 TextView(this).apply {
                     text = e.label
-                    textSize = 11f
+                    textSize = 10f
                     setTextColor(INK)
                     gravity = Gravity.CENTER
                     maxLines = 1
                     ellipsize = TextUtils.TruncateAt.END
-                    setPadding(dp(4), dp(3), dp(4), 0)
+                    setPadding(dp(4), dp(2), dp(4), 0)
                 },
                 LinearLayout.LayoutParams(MATCH, WRAP),
             )
@@ -1504,7 +1506,7 @@ class MainActivity : Activity() {
         )
         card.addView(col, FrameLayout.LayoutParams(MATCH, MATCH))
         styleDockFocus(card)
-        // "Todos" menorzinho, pra caber 7 apps dentro do vidro
+        // "Todos" menorzinho, pra caber 8 apps dentro do vidro
         val h = (dockSize().second * TODOS_ESCALA).toInt()
         card.layoutParams = FrameLayout.LayoutParams(h, h).apply { gravity = Gravity.CENTER_VERTICAL }
         return card
@@ -2434,8 +2436,8 @@ class MainActivity : Activity() {
             R.drawable.avatar_05, R.drawable.avatar_06, R.drawable.avatar_07, R.drawable.avatar_08, R.drawable.avatar_09,
             R.drawable.avatar_10, R.drawable.avatar_11, R.drawable.avatar_12, R.drawable.avatar_13, R.drawable.avatar_14,
         )
-        private const val DOCK_APPS = 7
-        private const val DOCK_GAP = 16
+        private const val DOCK_APPS = Prefs.MAX_FAVS
+        private const val DOCK_GAP = 12
         private const val TODOS_ESCALA = 0.72f
         /** false = modo escuro com o céu antigo (estrelas, constelações, lua, aurora); true = céu do tempo com a lua de verdade. */
         private const val CEU_DE_VERDADE = false

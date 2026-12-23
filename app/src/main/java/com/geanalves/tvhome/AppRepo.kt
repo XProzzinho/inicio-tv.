@@ -178,8 +178,8 @@ class Prefs(ctx: Context) {
     }
 
     companion object {
-        /** Máximo de apps favoritos (os 7 do dock) */
-        const val MAX_FAVS = 7
+        /** Máximo de apps favoritos (os 8 do dock) */
+        const val MAX_FAVS = 8
         const val PERFIS = 3
         val NOMES_PADRAO = listOf("Geanderson", "Anny Isabely", "Anthony Miguel")
         val NOMES_ANTIGOS = listOf("Geanderson", "Perfil 2", "Perfil 3")

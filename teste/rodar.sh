@@ -40,7 +40,7 @@ adb shell am start -n com.geanalves.tvhome/.MainActivity -e efeito ano; sleep 3;
 adb shell am start -n com.geanalves.tvhome/.MainActivity -e efeito namorados; sleep 3; foto 05j-namorados
 adb shell am start -n com.geanalves.tvhome/.MainActivity -e efeito chuva; sleep 3; foto 05k-chuva
 adb shell am start -n com.geanalves.tvhome/.MainActivity -e efeito nada; sleep 2
-adb shell am start -n com.geanalves.tvhome/.MainActivity -e teste favs7; sleep 4; foto 05k2-barra-7apps
+adb shell am start -n com.geanalves.tvhome/.MainActivity -e teste favs8; sleep 4; foto 05k2-barra-8apps
 tecla DPAD_DOWN; tecla DPAD_DOWN; sleep 1; foto 05k3-barra-foco
 # 3e) Céu de verdade do modo escuro (lua, nuvens, chuva)
 for c in estrelado nuvens chuva tempestade crescente nascendo fina; do adb shell am start -n com.geanalves.tvhome/.MainActivity -e ceu $c; sleep 4; foto 05l-ceu-$c; done
