@@ -274,7 +274,8 @@ class MainActivity : Activity() {
         if (intent?.getStringExtra("teste") == "favs8") {
             // teste: enche a barra com 8 apps pra ver se cabem no vidro
             val apps = AppRepo.load(this).filter { it.pkg != packageName }
-            prefs.favs = (apps.map { it.pkg }.take(DOCK_APPS))
+            // (a TV virtual tem poucos apps: repete até completar)
+            if (apps.isNotEmpty()) prefs.favs = List(DOCK_APPS) { apps[it % apps.size].pkg }
             buildDock()
         }
         intent?.getStringExtra("ceu")?.let { e ->
@@ -1493,15 +1494,17 @@ class MainActivity : Activity() {
                 setImageResource(R.drawable.ic_apps)
                 setColorFilter(INK)
             },
-            LinearLayout.LayoutParams(dp(20), dp(20)),
+            LinearLayout.LayoutParams(dp(15), dp(15)),
         )
         col.addView(
             TextView(this).apply {
                 text = "Todos"
-                textSize = 9f
+                textSize = 8f
+                includeFontPadding = false
+                maxLines = 1
                 setTextColor(INK)
                 gravity = Gravity.CENTER
-                setPadding(0, dp(4), 0, 0)
+                setPadding(0, dp(2), 0, 0)
             },
         )
         card.addView(col, FrameLayout.LayoutParams(MATCH, MATCH))
